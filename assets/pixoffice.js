@@ -1279,6 +1279,7 @@ function drawBody(g,K,p,dir,frame,sit){
     if(p.apron){ R(g,11,32,9,8,p.apron); R(g,11,32,9,1,sh(p.apron,0.3)); }
     if(p.badge) drawBadge(g,'left');
     drawCarry(g,p,'left',14+ax);
+    if(p.puffer){ R(g,11,26,1,11,s); R(g,22,27,1,10,sD); [29,32,35].forEach(function(y){ R(g,12,y,10,1,sD); }); R(g,14+ax,31,4,1,sh(s,-0.3)); R(g,12,25,9,2,sh(s,0.18)); }   // 패딩 점퍼: 누빔 줄 · 높은 깃
     if(p.shell) drawShell(g,'left');
     return;
   }
@@ -1296,6 +1297,8 @@ function drawBody(g,K,p,dir,frame,sit){
   R(g,7,28+aL,3,7,s); R(g,7,28+aL,1,7,sL); R(g,22,28-aL,3,7,sD);
   R(g,7,35+aL,3,3,hand); R(g,22,35-aL,3,3,hand); R(g,7,35+aL,3,1,sh(hand,0.25)); R(g,22,35-aL,3,1,sh(hand,0.25));
   if(p.gloves){ R(g,7,32+aL,3,3,p.gloves); R(g,22,32-aL,3,3,p.gloves); R(g,6,32+aL,5,1,sh(p.gloves,0.2)); R(g,21,32-aL,5,1,sh(p.gloves,0.2)); }   // 고무장갑 (팔목까지)
+  if(p.puffer){ R(g,9,27,1,10,sD); R(g,22,27,1,10,sD); [30,33].forEach(function(y){ R(g,10,y,12,1,sD); R(g,7,y+aL,3,1,sD); R(g,22,y-aL,3,1,sh(sD,-0.2)); }); R(g,6,28+aL,1,7,s); R(g,25,28-aL,1,7,sD);   // 패딩 점퍼: 몸 · 팔 누빔 · 통통한 팔
+    if(dir==='down'){ R(g,16,26,1,10,sh(s,0.35)); R(g,12,24,8,3,sh(s,0.18)); R(g,13,24,6,1,sh(s,0.35)); } else R(g,11,24,10,3,sh(s,0.12)); }
   if(p.gown){ if(!sit) R(g,10,36,12,3,s); R(g,10,38,12,1,sD);                                          // 영양사 가운: 무릎까지 내려온 흰 가운 · 깃 · 주머니
     if(dir==='down'){ var gi=p.gownIn||'#8ab0d8'; R(g,14,26,4,3,gi); P(g,15,29,gi); P(g,16,29,gi); line(g,12,26,15,30,'#d8d4cc'); line(g,19,26,16,30,'#d8d4cc'); R(g,16,30,1,6,'#d8d4cc'); R(g,11,33,3,1,'#d8d4cc'); R(g,18,33,3,1,'#d8d4cc'); P(g,19,32,'#3a8ae8'); }
     else R(g,16,28,1,10,sD); }
