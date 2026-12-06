@@ -319,7 +319,7 @@ function Intro(){
     var bimg=(now>blinkAt&&now<blinkAt+150)?boss.blink:boss.down[0];
     PO.ell(bg,ox+98,oy+296,10,2,'rgba(40,30,30,0.2)'); bg.drawImage(bimg,ox+98-17,oy+296-48);
     var tint=PO.TINT[ph]; if(tint){ bg.save(); bg.globalCompositeOperation='multiply'; bg.globalAlpha=tint[1]*0.6; bg.fillStyle=tint[0]; bg.fillRect(0,0,bw,bh); bg.restore(); }
-    if(XM){ mediaFacade(bg,ox+191,oy+76,70,90,now); bakeryBoard(bg,ox-94,oy+86,60,84,now);   // 오른쪽 건물 미디어 파사드 · 왼쪽 건물 대형 전광판 (창문 여섯 칸 높이, 밤에도 환하게 색조 뒤에)
+    if(XM){ mediaFacade(bg,ox+191,oy+76,70,90,now); bakeryBoard(bg,ox-84,oy+86,54,84,now);   // 오른쪽 건물 미디어 파사드 · 왼쪽 건물 대형 전광판 (창문 여섯 칸 높이, 밤에도 환하게 색조 뒤에)
       var cyc=17000, sp2=(now%cyc)/cyc; santaSleigh(bg,Math.round(-90+sp2*(bw+180)),oy+18+Math.round(Math.sin(now*0.002)*4),now); snowfall(bg,bw,bh,now,pal.glow>0.5); }   // 하늘을 지나가는 산타 썰매 (17초마다)
     g.imageSmoothingEnabled=false;
     // 버퍼 한 칸이 정확히 unit px에 오도록 (가운데 기준)
