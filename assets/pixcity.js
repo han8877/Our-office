@@ -113,15 +113,72 @@ function lampPost(g,x,base,pal){
 
 // ---- 12월 연말: 트리 · 눈 덮개 · 눈송이 ----
 function xmasMonth(){ return new Date().getMonth()===11; }
-function xmasTree(g,x,base,s,pal){                                                 // 가로수 자리 트리: 층층 전나무 · 가지 끝 눈 · 은색 · 금색 장식 · 꼭대기 금별
-  var night=pal.glow>0.5, d=night?'#1e3a2a':'#2a5a36', m=night?'#28482f':'#336a3e', l=night?'#36583c':'#4a8a4e', sn=night?'#c8d0e4':'#f4f7fb';
-  R(g,x-2,base-8,5,8,night?'#3a2c24':'#6a4a30');
-  [[base-52,9],[base-42,13],[base-31,17],[base-19,21]].forEach(function(t,i){ var y0=t[0], w=t[1], h=13; for(var yy=0;yy<h;yy++){ var ww=Math.round(w*(yy+2)/(h+2)); R(g,x-ww,y0+yy,ww*2+1,1,yy%4===3?d:(yy<2?l:m)); }
-    for(var k=-w;k<=w;k+=2) if(rnd(k*1.7+i*3+x)>0.35) P(g,x+k,y0+h-1,sn); R(g,x-Math.round(w*0.4),y0+2,Math.round(w*0.5),1,sn); });   // 가지 끝에 쌓인 눈
-  [[-5,-44,'#cfd8e6'],[4,-40,'#e8c46a'],[-8,-33,'#e8c46a'],[7,-30,'#cfd8e6'],[-2,-27,'#e8c46a'],[-12,-21,'#cfd8e6'],[11,-19,'#e8c46a'],[3,-15,'#cfd8e6'],[-6,-11,'#e8c46a'],[14,-10,'#cfd8e6'],[-15,-9,'#e8c46a']].forEach(function(o){ disc(g,x+o[0],base+o[1],1,o[2]); P(g,x+o[0],base+o[1]-1,'#ffffff'); });
-  tri(g,x,base-62,x-3,base-56,x+3,base-56,'#f5c83a'); tri(g,x-4,base-59,x+4,base-59,x,base-53,'#f5c83a'); P(g,x,base-58,'#fff6c8');   // 금별
-  if(night){ g.save(); g.globalAlpha=0.35; disc(g,x,base-58,5,'#ffe08a'); g.restore(); }
-  ell(g,x,base,16*s,3,sn); ell(g,x,base,14*s,2,'rgba(150,170,200,0.25)'); }
+function xmasTree(g,x,base,s,pal){                                                 // 가로수 자리 트리: 층층 전나무 · 가지 끝 눈 · 은색 · 금색 장식 · 꼭대기 금별 (s배 크기)
+  s=s||1; var Z=function(v){ return Math.round(v*s); }, night=pal.glow>0.5, d=night?'#1e3a2a':'#2a5a36', m=night?'#28482f':'#336a3e', l=night?'#36583c':'#4a8a4e', sn=night?'#c8d0e4':'#f4f7fb';
+  R(g,x-Z(2),base-Z(8),Z(5),Z(8),night?'#3a2c24':'#6a4a30');
+  [[52,9],[42,13],[31,17],[19,21]].forEach(function(t,i){ var y0=base-Z(t[0]), w=Z(t[1]), h=Z(13); for(var yy=0;yy<h;yy++){ var ww=Math.round(w*(yy+2*s)/(h+2*s)); R(g,x-ww,y0+yy,ww*2+1,1,yy%Z(4)===Z(4)-1?d:(yy<Z(2)?l:m)); }
+    for(var k=-w;k<=w;k+=2) if(rnd(k*1.7+i*3+x)>0.35) R(g,x+k,y0+h-1,1,Math.max(1,Z(1)),sn); R(g,x-Math.round(w*0.4),y0+Z(2),Math.round(w*0.5),Math.max(1,Z(1)),sn); });   // 가지 끝에 쌓인 눈
+  var orr=Math.max(1,Z(1));
+  [[-5,-44,'#cfd8e6'],[4,-40,'#e8c46a'],[-8,-33,'#e8c46a'],[7,-30,'#cfd8e6'],[-2,-27,'#e8c46a'],[-12,-21,'#cfd8e6'],[11,-19,'#e8c46a'],[3,-15,'#cfd8e6'],[-6,-11,'#e8c46a'],[14,-10,'#cfd8e6'],[-15,-9,'#e8c46a'],[9,-36,'#cfd8e6'],[-10,-16,'#cfd8e6'],[0,-34,'#e8c46a']].forEach(function(o){ disc(g,x+Z(o[0]),base+Z(o[1]),orr,o[2]); P(g,x+Z(o[0])-1,base+Z(o[1])-1,'#ffffff'); });
+  var st=base-Z(58); tri(g,x,st-Z(4),x-Z(3),st+Z(2),x+Z(3),st+Z(2),'#f5c83a'); tri(g,x-Z(4),st-Z(1),x+Z(4),st-Z(1),x,st+Z(5),'#f5c83a'); P(g,x,st,'#fff6c8');   // 금별
+  if(night){ g.save(); g.globalAlpha=0.35; disc(g,x,st,Z(5),'#ffe08a'); g.restore(); }
+  ell(g,x,base,Z(16),Z(3),sn); ell(g,x,base,Z(14),Z(2),'rgba(150,170,200,0.25)'); }
+// 하늘을 지나가는 산타 썰매 (루돌프 앞장 · 순록 셋 · 선물 자루)
+function santaSleigh(g,x,y,t){ var gal=Math.floor(t/160)%2;
+  for(var r=0;r<3;r++){ var rx=x+34+r*14, ry=y+Math.round(Math.sin(t*0.006+r)*1);
+    R(g,rx,ry,9,4,'#8a5a36'); R(g,rx,ry,9,1,'#a8744a'); R(g,rx+8,ry-3,3,3,'#8a5a36'); P(g,rx+11,ry-2,r===2?'#ff3030':'#3a2a22');   // 몸 · 머리 · 코 (맨 앞 루돌프는 빨간 코)
+    line(g,rx+9,ry-4,rx+8,ry-7,'#c8a87a'); line(g,rx+10,ry-4,rx+12,ry-7,'#c8a87a');                                                  // 뿔
+    R(g,rx+1,ry+4,1,gal?2:3,'#5a3a24'); R(g,rx+3,ry+4,1,gal?3:2,'#5a3a24'); R(g,rx+6,ry+4,1,gal?2:3,'#5a3a24'); R(g,rx+8,ry+4,1,gal?3:2,'#5a3a24');
+    if(r===2){ g.save(); g.globalAlpha=0.4; disc(g,rx+11,ry-2,2,'#ff6060'); g.restore(); } }
+  line(g,x+20,y+3,x+34,y+1,'#e8c46a');                                                                                               // 고삐
+  R(g,x+4,y+1,18,7,'#c8202a'); R(g,x+4,y+1,18,1,'#e84a4a'); R(g,x+2,y-1,4,4,'#c8202a'); R(g,x+4,y+7,18,1,'#e8c46a'); line(g,x+2,y+9,x+24,y+9,'#e8c46a'); P(g,x+1,y+8,'#e8c46a'); P(g,x+25,y+8,'#e8c46a');   // 썰매 · 금빛 썰매날
+  R(g,x+5,y-5,6,6,'#8a6a48'); P(g,x+7,y-6,'#8a6a48');                                                                                 // 선물 자루
+  R(g,x+12,y-4,7,6,'#d8323a'); disc(g,x+16,y-6,2,'#f4d0b0'); R(g,x+14,y-5,5,2,'#fbfaf6'); tri(g,x+14,y-8,x+18,y-8,x+12,y-11,'#d8323a'); P(g,x+12,y-11,'#fbfaf6'); R(g,x+14,y-8,5,1,'#fbfaf6'); }   // 산타
+// 옥상에서 상반신만 내밀고 손 흔드는 산타
+function roofSanta(g,x,y,t){ var wv=Math.sin(t*0.006);
+  R(g,x-7,y-9,15,9,'#d8323a'); R(g,x-7,y-9,15,1,'#f05a5a'); R(g,x-1,y-9,3,9,'#fbfaf6');                                              // 빨간 옷 · 흰 털 여밈
+  R(g,x-10,y-8,3,6,'#d8323a'); R(g,x-10,y-3,3,2,'#fbfaf6');                                                                        // 왼팔
+  var hx=x+11+Math.round(wv*2), hy=y-17-Math.round(Math.abs(wv)*1); line(g,x+7,y-8,hx,hy+2,'#d8323a'); line(g,x+8,y-8,hx+1,hy+2,'#d8323a'); disc(g,hx,hy,2,'#fbfaf6');   // 흔드는 오른팔 · 흰 장갑
+  disc(g,x,y-14,4,'#f4d0b0'); ell(g,x,y-10,5,4,'#fbfaf6'); R(g,x-2,y-12,5,1,'#fbfaf6'); P(g,x-2,y-15,'#2a2a30'); P(g,x+2,y-15,'#2a2a30'); P(g,x,y-13,'#e88a7a');   // 얼굴 · 흰 수염
+  R(g,x-5,y-19,11,2,'#fbfaf6'); tri(g,x-4,y-19,x+5,y-19,x+7,y-25,'#d8323a'); disc(g,x+7,y-25,1,'#fbfaf6'); }                       // 모자
+// 오른쪽 건물 미디어 파사드: 연말 그림이 차례로 (눈송이 · 트리 · MERRY XMAS · 선물 · 산타)
+function mediaFacade(g,x,y,w,h,t){ g.save(); g.beginPath(); g.rect(x,y,w,h); g.clip(); var sc=Math.floor(t/4500)%5, ph=(t%4500)/4500, cx=x+w/2|0, cy=y+h/2|0;
+  if(sc===0){ vgradL(g,x,y,w,h,'#0e1a3a','#24407a'); for(var i=0;i<14;i++){ var fx=x+Math.floor(rnd(i*3.1)*w), fy=y+Math.floor((rnd(i*1.7)*h+t*0.02*(1+i%3))%h); flakeL(g,fx,fy,2+(i%3),'#ffffff'); } }
+  else if(sc===1){ vgradL(g,x,y,w,h,'#0c2a1a','#164a2a'); for(var r=0;r<4;r++){ var ty=cy-26+r*13, tw=8+r*7; tri(g,cx,ty,cx-tw,ty+16,cx+tw,ty+16,['#2e8a46','#2a7a40','#2e8a46','#267038'][r]); }
+    R(g,cx-3,cy+26,6,8,'#7a4a2a'); tri(g,cx,cy-34,cx-4,cy-27,cx+4,cy-27,'#f5d040'); for(var l=0;l<16;l++){ var lx=cx-22+Math.floor(rnd(l*2.3)*44), ly=cy-20+Math.floor(rnd(l*4.1)*44); if(Math.abs(lx-cx)<(ly-cy+28)*0.75 && Math.sin(t*0.006+l)>0) R(g,lx,ly,2,2,['#ff5050','#ffe060','#60c0ff'][l%3]); } }
+  else if(sc===2){ R(g,x,y,w,h,'#a8141e'); g.font='16px NeoDGM, sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#ffd860'; g.fillText('MERRY',cx,cy-10); g.fillText('XMAS',cx,cy+10); g.textAlign='left';
+    for(var k=0;k<10;k++){ if(Math.sin(t*0.008+k*1.3)>0.2) flakeL(g,x+4+Math.floor(rnd(k*5.1)*(w-8)),y+4+Math.floor(rnd(k*2.9)*(h-8)),2,'#fff6d0'); } }
+  else if(sc===3){ vgradL(g,x,y,w,h,'#1a2a6a','#3a4aa0'); var lift=Math.round(Math.max(0,Math.sin(ph*Math.PI))*8);
+    [[cx-20,cy+6,18,'#d8323a','#f5d040'],[cx+2,cy+10,16,'#2e8a46','#fbfaf6'],[cx-9,cy-10,20,'#f5d040','#d8323a']].forEach(function(b,i){ var by=b[1]-(i===2?lift:0); R(g,b[0],by,b[2],b[2],b[3]); R(g,b[0]+b[2]/2-1|0,by,2,b[2],b[4]); R(g,b[0],by+b[2]/2-1|0,b[2],2,b[4]); });
+    for(var q=0;q<8;q++){ if(Math.sin(t*0.01+q)>0.3) flakeL(g,cx-24+Math.floor(rnd(q*1.9)*48),cy-30+Math.floor(rnd(q*3.3)*20),2,'#fff6c0'); } }
+  else { R(g,x,y,w,h,'#183a6a'); disc(g,cx,cy-2,16,'#f4d0b0'); ell(g,cx,cy+12,17,13,'#fbfaf6'); R(g,cx-8,cy+4,16,3,'#fbfaf6'); disc(g,cx-6,cy-6,2,'#2a2a30'); disc(g,cx+6,cy-6,2,'#2a2a30'); if(Math.floor(t/700)%3===0) R(g,cx+4,cy-6,4,1,'#2a2a30');
+    disc(g,cx,cy,3,'#e87a6a'); R(g,cx-18,cy-20,36,6,'#fbfaf6'); tri(g,cx-16,cy-20,cx+16,cy-20,cx+20,cy-40,'#d8323a'); disc(g,cx+20,cy-40,4,'#fbfaf6'); }
+  for(var yy=y;yy<y+h;yy+=2) R(g,x,yy,w,1,'rgba(0,0,0,0.16)'); for(var xx=x;xx<x+w;xx+=2) R(g,xx,y,1,h,'rgba(0,0,0,0.08)');   // LED 격자
+  g.restore(); R(g,x-1,y-1,w+2,1,'#3a3e48'); R(g,x-1,y+h,w+2,1,'#3a3e48'); }
+function vgradL(g,x,y,w,h,a,b){ for(var i=0;i<h;i+=2) R(g,x,y+i,w,2,mix(a,b,i/h)); }
+function flakeL(g,x,y,r,c){ R(g,x-r,y,r*2+1,1,c); R(g,x,y-r,1,r*2+1,c); P(g,x-1,y-1,c); P(g,x+1,y+1,c); P(g,x+1,y-1,c); P(g,x-1,y+1,c); }
+// 왼쪽 건물 대형 전광판: 산타 요정들이 빵을 반죽하고 쿠키를 굽는 영상
+function elf(g,x,y,f,suit){ R(g,x-3,y-7,7,7,suit); R(g,x-3,y-7,7,1,sh(suit,0.25)); R(g,x-3,y-1,7,1,'#f5d040'); R(g,x-2,y,2,3,'#2a5a2a'); R(g,x+1,y,2,3,'#2a5a2a');   // 옷 · 금 허리띠 · 다리
+  disc(g,x,y-11,3,'#f4d0b0'); P(g,x-4,y-12,'#f4d0b0'); P(g,x+4,y-12,'#f4d0b0'); P(g,x-1,y-12,'#2a2a30'); P(g,x+1,y-12,'#2a2a30'); P(g,x,y-10,'#e88a7a');   // 얼굴 · 뾰족 귀
+  tri(g,x-4,y-13,x+4,y-13,x+(f?6:5),y-20,'#2e8a46'); R(g,x-4,y-14,9,2,'#fbfaf6'); disc(g,x+(f?6:5),y-20,1,'#d8323a'); }
+function bakeryBoard(g,x,y,w,h,t){ R(g,x-3,y-3,w+6,h+6,'#1e1e24'); R(g,x-3,y-3,w+6,1,'#4a4e58'); R(g,x+w/2-6|0,y+h+3,12,4,'#2a2a30');   // 테두리 · 받침
+  g.save(); g.beginPath(); g.rect(x,y,w,h); g.clip();
+  R(g,x,y,w,h,'#b8603e'); for(var by=y;by<y+h-24;by+=5){ R(g,x,by,w,1,'#9a4a30'); for(var bx=x+((by/5)%2)*5;bx<x+w;bx+=10) R(g,bx,by,1,5,'#9a4a30'); }   // 벽돌 주방 벽
+  R(g,x+4,y+5,18,8,'#f2e6c8'); R(g,x+6,y+7,14,1,'#a8323a'); R(g,x+6,y+10,10,1,'#3a6a3a');                                            // 메뉴 칠판 (빵 · 쿠키)
+  var ox2=x+w-24, oy2=y+h-50; R(g,ox2,oy2,22,26,'#3a3e48'); R(g,ox2,oy2,22,2,'#5a5e68'); var fl=0.6+0.4*Math.sin(t*0.01); R(g,ox2+3,oy2+6,16,11,'rgb('+Math.round(255*fl)+','+Math.round(140*fl)+',40)');   // 오븐 · 일렁이는 불빛
+  R(g,ox2+5,oy2+12,12,4,'#c88a40'); R(g,ox2+5,oy2+12,12,1,'#e8b060');                                                                 // 굽는 빵
+  for(var s2=0;s2<3;s2++){ var sy=oy2-4-((t*0.02+s2*8)%16), sx=ox2+8+s2*4+Math.round(Math.sin(t*0.004+s2)*2); g.save(); g.globalAlpha=0.6; disc(g,sx,sy,2,'#f6f0e6'); g.restore(); }   // 김
+  var ct=y+h-22; R(g,x,ct,w,22,'#8a5a36'); R(g,x,ct,w,2,'#c89a64'); R(g,x,ct+2,w,1,'#6a4228');                                       // 작업대
+  var rp=Math.round(Math.sin(t*0.006)*4); ell(g,x+14,ct-1,9,2,'#f6ecd6'); R(g,x+6+rp,ct-4,16,2,'#c89a64'); R(g,x+4+rp,ct-4,2,2,'#8a5a36'); R(g,x+22+rp,ct-4,2,2,'#8a5a36');   // 반죽 · 밀대
+  elf(g,x+14+rp,ct-6,Math.floor(t/300)%2,'#d8323a');                                                                                  // 요정 1: 반죽 밀기
+  R(g,x+28,ct-2,16,2,'#c9ced3'); var nck=Math.floor(t/900)%5+1; for(var c=0;c<nck;c++){ var kx=x+29+c*3; P(g,kx,ct-3,'#e8b060'); P(g,kx+1,ct-3,'#d89a40'); P(g,kx,ct-4,'#e8b060'); }   // 쿠키 판에 별 쿠키가 하나씩
+  elf(g,x+36,ct-6,Math.floor(t/450)%2,'#2e8a46');                                                                                     // 요정 2: 쿠키 찍기
+  var walk=(Math.sin(t*0.0025)+1)/2, ex=Math.round(x+44+walk*8); R(g,ex-5,ct-16,10,2,'#c9ced3'); for(var b2=0;b2<3;b2++) R(g,ex-4+b2*3,ct-18,2,2,'#c88a40');   // 요정 3: 빵 쟁반 들고 오븐으로
+  elf(g,ex,ct-6,Math.floor(t/250)%2,'#d8323a');
+  R(g,x,y+h-6,w,6,'rgba(20,10,10,0.55)'); g.font='8px NeoDGM, sans-serif'; g.textBaseline='middle'; g.fillStyle='#ffe6a0'; var cap='SANTA\'S BAKERY  *  ', cw=g.measureText(cap).width, off=(t*0.02)%cw;
+  g.fillText(cap+cap,x-off,y+h-3); if(Math.floor(t/600)%2) disc(g,x+w-4,y+4,1,'#ff3030');                                          // 아래 흐르는 자막 · LIVE 불
+  for(var yy=y;yy<y+h;yy+=2) R(g,x,yy,w,1,'rgba(0,0,0,0.12)');
+  g.restore(); }
 function snowCap(g,x,y,w,night){ var c=night?'#c8d0e4':'#f6f9fd', c2=night?'#aab4cc':'#dce6f0'; R(g,x,y,w,2,c); R(g,x,y+2,w,1,c2); for(var i=0;i<w;i+=3) if(rnd(i*1.3+x+y)>0.5) P(g,x+i,y-1,c); }
 function snowfall(g,w,h,t,night){ var n=Math.round(w*h/520);                         // 내리는 눈: 천천히 흔들리며 떨어진다
   for(var i=0;i<n;i++){ var sp=0.010+(i%5)*0.0035, x=Math.floor(((rnd(i*1.31)*w + Math.sin(t*0.0008+i)*5 + t*0.002*((i%3)-1)) % w + w) % w), y=Math.floor((rnd(i*2.71)*h + t*sp) % h), big=i%6===0;
@@ -238,18 +295,19 @@ function Intro(){
     apartment(bg,ox-190,oy+92,92,gy,pal,1); apartment(bg,ox-100,oy+80,74,gy,pal,2); apartment(bg,ox-300,oy+120,80,gy,pal,3);
     apartment(bg,ox+188,oy+72,78,gy,pal,4); apartment(bg,ox+278,oy+88,66,gy,pal,5); apartment(bg,ox+360,oy+110,90,gy,pal,6);
     if(XM) [[ox-190,oy+92,92],[ox-100,oy+80,74],[ox-300,oy+120,80],[ox+188,oy+72,78],[ox+278,oy+88,66],[ox+360,oy+110,90]].forEach(function(a){ snowCap(bg,a[0]-2,a[1]-6,a[2]+4,pal.glow>0.5); });   // 아파트 지붕 눈
-    TR(bg,ox-55,gy,1,pal); TR(bg,ox+252,gy,1,pal); TR(bg,ox-130,gy,1,pal); TR(bg,ox+330,gy,1,pal);
+    var TS=XM?2:1; if(XM){ TR(bg,ox-120,gy,2,pal); TR(bg,ox+316,gy,2,pal); TR(bg,ox-215,gy,2,pal); TR(bg,ox+406,gy,2,pal); } else { TR(bg,ox-55,gy,1,pal); TR(bg,ox+252,gy,1,pal); TR(bg,ox-130,gy,1,pal); TR(bg,ox+330,gy,1,pal); }
     // 인도
     var pv=XM?(pal.glow>0.5?'#b8c0d8':'#eef2f8'):pal.glow>0.5?'#8a8698':'#ddd3c4', pl=sh(pv,XM?-0.04:-0.08);   // 12월: 눈 쌓인 인도
     R(bg,0,gy,bw,bh-gy,pv); R(bg,0,gy,bw,2,sh(pv,-0.25));
     for(var py=gy+10; py<bh; py+=12) R(bg,0,py,bw,1,pl);
     for(var r=0; gy+r*12<bh; r++) for(var px=(r%2)*14 - (ox%28); px<bw; px+=28) R(bg,px,gy+2+r*12,1,10,pl);
     if(XM){ for(var dr=0;dr<40;dr++){ var dx=Math.floor(rnd(dr*3.7)*bw), dy=gy+3+Math.floor(rnd(dr*1.9)*(bh-gy)); ell(bg,dx,dy,4+Math.floor(rnd(dr)*6),1,pal.glow>0.5?'#c8d0e4':'#ffffff'); } }   // 눈 더미 결
-    TR(bg,ox-2,gy,1,pal); TR(bg,ox+198,gy,1,pal);
+    if(XM){ TR(bg,ox-30,gy,TS,pal); TR(bg,ox+226,gy,TS,pal); } else { TR(bg,ox-2,gy,1,pal); TR(bg,ox+198,gy,1,pal); }
     bg.drawImage(fac,ox+FACADE.x-5,oy+FACADE.top-1);
     if(XM){ var fx0=ox+FACADE.x-4, fy0=oy+FACADE.top, nt=pal.glow>0.5;                 // 건물 옥상 · 테라스 · 캐노피 위 눈 · 현수막
       snowCap(bg,fx0+34,fy0-2,92,nt); snowCap(bg,fx0+14,fy0+6,132,nt); snowCap(bg,fx0+3,fy0+27,154,nt); snowCap(bg,fx0,fy0+135,160,nt);
-      xmasBanner(bg,fx0+36,fy0+60,FACADE.w-52,20); ell(bg,ox+98,gy+2,50,3,nt?'#c8d0e4':'#ffffff'); }
+      xmasBanner(bg,fx0+36,fy0+60,FACADE.w-52,20); ell(bg,ox+98,gy+2,50,3,nt?'#c8d0e4':'#ffffff');
+      roofSanta(bg,fx0+24,fy0+8,now); snowCap(bg,fx0+14,fy0+6,22,nt); }   // 옥상에서 손 흔드는 산타 (허리 아래는 옥상 난간 뒤)
     if(signEl){ bg.font='16px NeoDGM, sans-serif'; bg.textAlign='center'; bg.textBaseline='middle'; bg.fillStyle=pal.glow>0.5?'#ffe6a0':'#e8cf8a';
       var tx=signEl.textContent||'', tw=bg.measureText(tx).width, sc=Math.min(1,(FACADE.w-50)/Math.max(1,tw));
       bg.save(); bg.translate(ox+FACADE.x+FACADE.w/2, oy+FACADE.top+FACADE.signY); bg.scale(sc,1); bg.fillText(tx,0,0); bg.restore(); bg.textAlign='left'; }
@@ -261,7 +319,8 @@ function Intro(){
     var bimg=(now>blinkAt&&now<blinkAt+150)?boss.blink:boss.down[0];
     PO.ell(bg,ox+98,oy+296,10,2,'rgba(40,30,30,0.2)'); bg.drawImage(bimg,ox+98-17,oy+296-48);
     var tint=PO.TINT[ph]; if(tint){ bg.save(); bg.globalCompositeOperation='multiply'; bg.globalAlpha=tint[1]*0.6; bg.fillStyle=tint[0]; bg.fillRect(0,0,bw,bh); bg.restore(); }
-    if(XM) snowfall(bg,bw,bh,now,pal.glow>0.5);
+    if(XM){ mediaFacade(bg,ox+191,oy+76,70,90,now); bakeryBoard(bg,ox-94,oy+86,60,84,now);   // 오른쪽 건물 미디어 파사드 · 왼쪽 건물 대형 전광판 (창문 여섯 칸 높이, 밤에도 환하게 색조 뒤에)
+      var cyc=17000, sp2=(now%cyc)/cyc; santaSleigh(bg,Math.round(-90+sp2*(bw+180)),oy+18+Math.round(Math.sin(now*0.002)*4),now); snowfall(bg,bw,bh,now,pal.glow>0.5); }   // 하늘을 지나가는 산타 썰매 (17초마다)
     g.imageSmoothingEnabled=false;
     // 버퍼 한 칸이 정확히 unit px에 오도록 (가운데 기준)
     var offX=(vw/2 - (ox+97.5)*unit)*dpr, offY=(vh/2 - (oy+200)*unit)*dpr;
