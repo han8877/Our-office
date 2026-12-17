@@ -195,6 +195,16 @@ function mapGoal(F,a,sx,sy){
   }
   return { c:best.c, r:best.r, face:best.face, sit:best.sit, pt:best.pt };
 }
+// 3층 R-도우미: 본편 로봇은 복도 교차점 사이를 곧게 오간다. 지금 위치에서 가장 가까운 자리를 따라가면
+// 지나가는 길목마다 방 안 자리(아트코너 · 경영지원팀 앞 등)로 목표가 튀어 들어갔다 되돌아 나오므로,
+// 교차점 자리만 쓰고, 이미 출발했으면 가는 곳(transform 목적지)을 바로 목표로 삼는다
+var R3_NODES=[[67,221],[350,221],[479,221],[650,221],[809,221],[67,451],[350,451],[479,451],[650,451],[809,451],[67,639],[350,639],[479,639],[650,639],[709,639],[809,639],[809,359],[930,359]];
+function robotGoal3(F,el,cur){
+  var m=/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(el.style.transform||''), tx=m?+m[1]:cur.x, ty=m?+m[2]:cur.y;
+  if(!F.rAnch3) F.rAnch3=F.anch.filter(function(k){ return R3_NODES.some(function(n){ return n[0]===k.sx&&n[1]===k.sy; }); });
+  var best=null, bd=Infinity; F.rAnch3.forEach(function(k){ var d=(k.sx-tx)*(k.sx-tx)+(k.sy-ty)*(k.sy-ty); if(d<bd){ bd=d; best=k; } });
+  return best ? { c:best.c, r:best.r, face:'down' } : { c:F.lobby.c, r:F.lobby.r, face:'down' };
+}
 function sameGoal(g1,g2){ if(!g1||!g2) return false; if(g1.seat||g2.seat) return !!g1.seat===!!g2.seat; return g1.wantC===g2.c&&g1.wantR===g2.r; }
 function currentTile(a){ return a.tile || { c:Math.round((a.x+1)/T), r:Math.round((a.feet-29)/T) }; }
 function fixGoal(F,a,g){
@@ -300,7 +310,8 @@ function poll(F,now){
   }
   var rh=byId(F.robotEl);
   if(rh){ var rp=B.currentXY(rh);
-    if(rp){ var rg=mapGoal(F,F.robot,rp.x,rp.y); if(!F.robot.goal) placeAt(F,F.robot,rg); else if(stable(F.robot,rg)) setGoal(F,F.robot,rg,now); }
+    if(rp && F.key==='3'){ var rg3=robotGoal3(F,rh,rp); if(!F.robot.goal) placeAt(F,F.robot,rg3); else setGoal(F,F.robot,rg3,now); }   // 3층: 복도 교차점만 따라간다
+    else if(rp){ var rg=mapGoal(F,F.robot,rp.x,rp.y); if(!F.robot.goal) placeAt(F,F.robot,rg); else if(stable(F.robot,rg)) setGoal(F,F.robot,rg,now); }
     readBubble(F.robot, byId(F.robotBub)); }
   var lo=byId(F.light); F.lightDim = lo ? (parseFloat(getComputedStyle(lo).opacity)||0) : 0;
   if(F.key==='3'){
