@@ -195,16 +195,22 @@ function mapGoal(F,a,sx,sy){
   }
   return { c:best.c, r:best.r, face:best.face, sit:best.sit, pt:best.pt };
 }
-// 3층 R-도우미: 본편 로봇은 복도 교차점 사이를 곧게 오간다. 지금 위치에서 가장 가까운 자리를 따라가면
-// 지나가는 길목마다 방 안 자리(아트코너 · 경영지원팀 앞 등)로 목표가 튀어 들어갔다 되돌아 나오므로,
-// 교차점 자리만 쓰고, 이미 출발했으면 가는 곳(transform 목적지)을 바로 목표로 삼는다
+// 3층 R-도우미: 그림 지도는 본편(SVG) 지도와 복도 모양이 달라서, 본편 로봇 위치를 따라가면
+// 크게 돌아가거나 되돌아오며 뒤처졌다(버벅임). 그래서 3층은 1층처럼 그림 지도 복도의 교차점 사이를 스스로 순찰한다.
+// 도착하면 본편처럼 0.7~2.5초 쉬고, 가까운(3~14칸) 교차점 가운데 하나로, 방금 온 곳은 되도록 피해서 간다
 var R3_NODES=[[67,221],[350,221],[479,221],[650,221],[809,221],[67,451],[350,451],[479,451],[650,451],[809,451],[67,639],[350,639],[479,639],[650,639],[709,639],[809,639],[809,359],[930,359]];
-function robotGoal3(F,el,cur){
-  var m=/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(el.style.transform||''), tx=m?+m[1]:cur.x, ty=m?+m[2]:cur.y;
+function robot3Patrol(F,now){ var rb=F.robot;
   if(!F.rAnch3) F.rAnch3=F.anch.filter(function(k){ return R3_NODES.some(function(n){ return n[0]===k.sx&&n[1]===k.sy; }); });
-  var best=null, bd=Infinity; F.rAnch3.forEach(function(k){ var d=(k.sx-tx)*(k.sx-tx)+(k.sy-ty)*(k.sy-ty); if(d<bd){ bd=d; best=k; } });
-  return best ? { c:best.c, r:best.r, face:'down' } : { c:F.lobby.c, r:F.lobby.r, face:'down' };
-}
+  if(!rb.goal){ var k0=F.rAnch3[1]||F.rAnch3[0]; placeAt(F,rb,{ c:k0.c, r:k0.r, face:'down' }); rb.nextMove=now+1200; return; }
+  if(rb.path){ rb.nextMove=0; return; }
+  if(!rb.nextMove){ rb.nextMove=now+700+Math.random()*1800; return; }
+  if(now<rb.nextMove) return;
+  var here=currentTile(rb), opts=[];
+  F.rAnch3.forEach(function(k){ if(k.c===here.c&&k.r===here.r) return; var p=PO.bfs({c:here.c,r:here.r},{c:k.c,r:k.r},F.map); if(p && p.length>=4 && p.length<=15) opts.push(k); });
+  var fresh=opts.filter(function(k){ return !rb.prevTile || k.c!==rb.prevTile.c || k.r!==rb.prevTile.r; }); if(fresh.length) opts=fresh;
+  if(!opts.length){ rb.nextMove=now+1500; return; }
+  var k=opts[Math.floor(Math.random()*opts.length)]; rb.prevTile={c:here.c,r:here.r}; rb.nextMove=0;
+  setGoal(F,rb,{ c:k.c, r:k.r, face:'down' },now); }
 function sameGoal(g1,g2){ if(!g1||!g2) return false; if(g1.seat||g2.seat) return !!g1.seat===!!g2.seat; return g1.wantC===g2.c&&g1.wantR===g2.r; }
 function currentTile(a){ return a.tile || { c:Math.round((a.x+1)/T), r:Math.round((a.feet-29)/T) }; }
 function fixGoal(F,a,g){
@@ -310,7 +316,7 @@ function poll(F,now){
   }
   var rh=byId(F.robotEl);
   if(rh){ var rp=B.currentXY(rh);
-    if(rp && F.key==='3'){ var rg3=robotGoal3(F,rh,rp); if(!F.robot.goal) placeAt(F,F.robot,rg3); else setGoal(F,F.robot,rg3,now); }   // 3층: 복도 교차점만 따라간다
+    if(F.key==='3') robot3Patrol(F,now);   // 3층: 그림 지도 복도를 스스로 순찰한다 (말풍선만 본편에서 읽는다)
     else if(rp){ var rg=mapGoal(F,F.robot,rp.x,rp.y); if(!F.robot.goal) placeAt(F,F.robot,rg); else if(stable(F.robot,rg)) setGoal(F,F.robot,rg,now); }
     readBubble(F.robot, byId(F.robotBub)); }
   var lo=byId(F.light); F.lightDim = lo ? (parseFloat(getComputedStyle(lo).opacity)||0) : 0;
